@@ -85,3 +85,7 @@ details p{margin:1rem 0 0;max-width:74ch}
 
 .index-evaluation{background:transparent;border:0}
 .index-evaluation>.shell{border-top:1px solid var(--line);padding-top:2rem;width:min(1120px,calc(100% - 3rem))}
+
+.results-page>.lead{max-width:none}
+
+.evaluation-figure{max-width:760px;margin-inline:auto}
