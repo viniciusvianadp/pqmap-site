@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PQMap identifica funções criptográficas em binários para apoiar a análise da migração pós-quântica.">
+<title>PQMap | Apresentação</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="shell site-header">
+  <a class="wordmark" href="index.html">PQ<span>Map</span></a>
+  <nav aria-label="Navegação principal">
+    <a aria-current="page" href="index.html">Visão geral</a>
+    <a href="metodo.html">Arquitetura</a>
+    <a href="resultados.html">Resultados</a>
+    <a href="projeto.html">Sobre o projeto</a>
+  </nav>
+</header>
+<main>
+<section class="hero shell">
+<div><p class="label">Projeto de Formatura · Engenharia de Computação · 2026</p>
+<h2>Ferramenta de identificação e mapeamento de funções criptográficas em binários</h2>
+<p class="lead">A ferramenta utiliza código descompilado para recuperar funções semelhantes e ajudar a localizar implementações criptográficas que merecem revisão na migração pós-quântica.</p>
+<a class="button" href="metodo.html">Visão Geral da Arquitetura</a></div>
+<figure class="panel"><figcaption>Pipeline da ferramenta</figcaption>
+<img src="images/design-tool-pipeline.png" alt="Análise do executável, vetorização das funções e busca de vizinhos criptográficos."></figure>
+</section>
+<section class="shell section">
+<h2>Estágios do pipeline</h2>
+<div class="overview-grid">
+<article><img src="images/pipeline-1.png" alt=""><h3>Análise do binário</h3><p>O Ghidra é utilizado como ferramenta de decompilação, para recuperar funções e gerar pseudocódigo para cada rotina encontrada, incluindo metadados necessários para posteriores análises.</p></article>
+<article><img src="images/pipeline-2.png" alt=""><h3>Representação semântica</h3><p>O modelo, então, transforma o pseudocódigo em vetores que representam cada função, de modo que elas podem ser representadas em um espaço vetorial, que apresenta propriedades para buscas de funções similares.</p></article>
+<article><img src="images/pipeline-3.png" alt=""><h3>Busca de funções semelhantes</h3><p>A busca compara vetores com uma base de referência rotulada e ordena os vizinhos mais próximos. Os vizinhos mais próximos são então listados para análise.</p></article>
+</div>
+</section>
+<section class="results section index-evaluation"><div class="shell"><h2>Avaliação</h2><p>A seção de resultados introduz os resultados obtidos nos testes efetuados. No primeiro resultado, a categoria esperada foi recuperada em 95% dos casos.</p><a class="button" href="resultados.html">Explorar resultados</a></div></section>
+</main>
+<footer class="shell site-footer"><span>Vinícius de Paula</span><span>Orientador · Prof. Dr. Marcos Simplício Júnior</span></footer>
+</body>
+</html>

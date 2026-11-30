@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Método | PQMap</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="shell site-header"><a class="wordmark" href="index.html">PQ<span>Map</span></a><nav aria-label="Navegação principal"><a href="index.html">Visão geral</a><a aria-current="page" href="metodo.html">Arquitetura</a><a href="resultados.html">Resultados</a><a href="projeto.html">Sobre o projeto</a></nav></header>
+<main class="shell section"><p class="label">Arquitetura</p><h1>Diagrama da arquitetura da ferramenta</h1><p class="lead">O PQMap representa funções descompiladas como vetores e procura implementações próximas em um conjunto de dados base.</p>
+<figure class="panel wide-figure"><img src="images/design-tool-pipeline.png" alt="Visão geral do pipeline"><figcaption>Pipeline completo da ferramenta, dividido em três estágios principais: análise de binários, representação semântica (vetorização) e identificação de funções criptográficas semelhantes.</figcaption></figure>
+<section class="method-steps">
+<article class="method-step">
+  <div><p class="label">Etapa 1</p><h2>Análise do binário</h2>
+  <p>O Ghidra é utilizado para, dado um executável, recuperar funções e gerar um pseudocódigo. Cada função é exportada como um registro com endereço, nome (se disponível), o pseudocódigo gerado e metadados estruturais utilizados em análises em sequência.</p></div>
+  <figure><img class="ghidra-logo" src="images/ghidra.png" alt="Logotipo do Ghidra, ferramenta usada para analisar e descompilar os binários."><figcaption>Ferramenta utilizada para descompilação.</figcaption></figure>
+</article>
+<article class="method-step">
+  <div><p class="label">Etapa 2</p><h2>Representação vetorial</h2>
+  <p>O pseudocódigo passa por etapas de tokenização. O modelo processa até 512 tokens por função, combina as representações dos tokens por média e normaliza o vetor resultante. Assim, funções diferentes podem ser comparadas no mesmo espaço vetorial.</p></div>
+  <figure><img src="images/impl-vectorization.png" alt="Implementação da vetorização, incluindo limpeza inicial, tokenização, média dos tokens e normalização L2."><figcaption>Fluxo de implementação da representação.</figcaption></figure>
+</article>
+<article class="method-step">
+  <div><p class="label">Etapa 3</p><h2>Busca por vizinhos mais próximos</h2>
+  <p>O vetor da função consultada é comparado com os vetores de uma base de referência rotulada. A busca kNN ordena os candidatos pela similaridade e retorna as funções mais próximas para apoiar a identificação.</p></div>
+  <figure><img src="images/design-search-phase.png" alt="Diagrama da consulta por similaridade e da lista Top-K de funções candidatas."><figcaption>Busca por similaridade e recuperação dos candidatos mais próximos.</figcaption></figure>
+</article>
+</section></main><footer class="shell site-footer"><a href="index.html">Visão geral</a><a href="resultados.html">Resultados</a></footer></body></html>
