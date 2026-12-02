@@ -228,7 +228,8 @@
 </table></div></section>
 <section class="table-section">
 <h2>Avaliação com um segundo conjunto de dados</h2>
-<p>Uma avaliação complementar usa bibliotecas de pacotes de distribuição com versões e origem registradas. Os pares são construídos a partir de identidades canônicas de símbolos. Na recuperação, o objetivo é encontrar a função correspondente entre os candidatos elegíveis da mesma biblioteca de referência.</p>
+<p>Para documentar e repetir a construção do conjunto de dados, uma avaliação complementar reuniu bibliotecas extraídas de pacotes Debian e Ubuntu com versões e origem registradas. O Ghidra exportou funções dos binários, e os símbolos disponíveis foram associados a identificadores canônicos para construir pares positivos e negativos.</p>
+<p>Os pares foram distribuídos entre treino, validação e teste com identidades separadas. Os arquivos de divisão, configurações, registros de execução e hashes dos artefatos selecionados documentam o procedimento. O ajuste multiversão começou a partir do checkpoint do modelo anterior, também usado nas avaliações da versão v2.</p>
 <p>O conjunto multiversão contém 16.000 pares de treino, 660 de validação e 660 de teste. Os limiares de classificação foram escolhidos na validação. A comparação abaixo usa os mesmos 660 pares e 330 consultas para os três modelos.</p>
 <div class="table-wrap"><table>
 <caption>Comparação diagnóstica no conjunto de teste multiversão</caption>
@@ -272,59 +273,6 @@
 </tbody>
 </table></div>
 <p>O ajuste multiversão recuperou parte da diferença em relação ao modelo inicial. O conjunto de teste já havia sido usado na comparação de modelos, e a galeria de referência foi compartilhada com o treinamento. O histórico completo de exposição do modelo inicial aos dados também é desconhecido.</p>
-<h3>Teste complementar entre arquiteturas</h3>
-<p>Uma segunda comparação mede a recuperação em consultas amd64 e arm64 das bibliotecas Mbed TLS e Nettle. O ajuste v5 acrescenta pares entre arquiteturas ao treinamento. As métricas abaixo usam as mesmas consultas para comparar v4 e v5 em cada condição.</p>
-<div class="table-wrap"><table>
-<caption>Recuperação entre arquiteturas — comparação v4 e v5</caption>
-<thead><tr>
-<th scope="col">Biblioteca</th>
-<th scope="col">Arquitetura da consulta</th>
-<th scope="col">Consultas</th>
-<th scope="col">MRR v4</th>
-<th scope="col">MRR v5</th>
-<th scope="col">Recall@1 v4</th>
-<th scope="col">Recall@1 v5</th>
-</tr></thead>
-<tbody>
-<tr>
-<th scope="row">Mbed TLS</th>
-<td>amd64</td>
-<td>33</td>
-<td>0,7770</td>
-<td>0,8194</td>
-<td>0,7121</td>
-<td>0,7727</td>
-</tr>
-<tr>
-<th scope="row">Mbed TLS</th>
-<td>arm64</td>
-<td>33</td>
-<td>0,7304</td>
-<td>0,7645</td>
-<td>0,6818</td>
-<td>0,6818</td>
-</tr>
-<tr>
-<th scope="row">Nettle</th>
-<td>amd64</td>
-<td>227</td>
-<td>0,9081</td>
-<td>0,9108</td>
-<td>0,8491</td>
-<td>0,8579</td>
-</tr>
-<tr>
-<th scope="row">Nettle</th>
-<td>arm64</td>
-<td>227</td>
-<td>0,8614</td>
-<td>0,8759</td>
-<td>0,7874</td>
-<td>0,8095</td>
-</tr>
-</tbody>
-</table></div>
-<p>O MRR em arm64 foi maior com v5 nas duas bibliotecas. Intervalos de bootstrap pareado para as diferenças incluíram zero. As consultas usam binários reservados, mas a maioria de suas identidades havia aparecido nos pilotos anteriores e as galerias foram compartilhadas com o treinamento v4. Os resultados descrevem as bibliotecas e versões avaliadas.</p>
 </section></section></main>
 <footer class="shell site-footer"><span>Vinícius de Paula</span><span>Orientador · Prof. Dr. Marcos Simplício Júnior</span></footer>
 </body>

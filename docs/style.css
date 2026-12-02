@@ -126,3 +126,14 @@ section[id]{scroll-margin-top:1rem}
 
 .method-step .vector-implementation{grid-column:1/-1}
 .method-step .vector-implementation figure{max-width:1000px;margin:1.5rem auto 0}
+
+/* Destaques em azul claro sobre uma base branca. */
+:root{--ink:#17222e;--muted:#35485b;--accent:#2d6797;--line:#d5e2ec;--panel:#f1f7fb}
+.wordmark span,.label{color:#3977a4}
+.site-header nav a:hover{color:#3977a4}
+.panel,.project-context{background:var(--panel)}
+.table-section{border-top-color:var(--line)}
+th{color:#243d54}
+.button{background:#dceef9;color:#1e425e}
+.button:hover{background:#c5e2f4}
+a:focus-visible,summary:focus-visible{outline-color:#3977a4}
