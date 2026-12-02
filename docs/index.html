@@ -9,33 +9,323 @@
 </head>
 <body>
 <header class="shell site-header">
-  <a class="wordmark" href="index.html">PQ<span>Map</span></a>
+  <a class="wordmark" href="#inicio">PQ<span>Map</span></a>
   <nav aria-label="Navegação principal">
-    <a aria-current="page" href="index.html">Visão geral</a>
-    <a href="metodo.html">Arquitetura</a>
-    <a href="resultados.html">Resultados</a>
-    <a href="projeto.html">Sobre o projeto</a>
-  </nav>
+    <a href="#inicio">Visão geral</a><a href="#arquitetura">Arquitetura</a><a href="#resultados">Resultados</a></nav>
 </header>
-<main>
+<main id="inicio">
 <section class="hero shell">
-<div><p class="label">Projeto de Formatura · Engenharia de Computação · 2026</p>
-<h2>Ferramenta de identificação e mapeamento de funções criptográficas em binários</h2>
+<div>
+<p class="label">Projeto de Formatura · Engenharia de Computação · 2026</p>
+<h1>Ferramenta de identificação e mapeamento de funções criptográficas em binários</h1>
 <p class="lead">A ferramenta utiliza código descompilado para recuperar funções semelhantes e ajudar a localizar implementações criptográficas que merecem revisão na migração pós-quântica.</p>
-<a class="button" href="metodo.html">Visão Geral da Arquitetura</a></div>
-<figure class="panel"><figcaption>Pipeline da ferramenta</figcaption>
-<img src="images/design-tool-pipeline.png" alt="Análise do executável, vetorização das funções e busca de vizinhos criptográficos."></figure>
-</section>
-<section class="shell section">
-<h2>Estágios do pipeline</h2>
-<div class="overview-grid">
-<article><img src="images/pipeline-1.png" alt=""><h3>Análise do binário</h3><p>O Ghidra é utilizado como ferramenta de decompilação, para recuperar funções e gerar pseudocódigo para cada rotina encontrada, incluindo metadados necessários para posteriores análises.</p></article>
-<article><img src="images/pipeline-2.png" alt=""><h3>Representação semântica</h3><p>O modelo, então, transforma o pseudocódigo em vetores que representam cada função, de modo que elas podem ser representadas em um espaço vetorial, que apresenta propriedades para buscas de funções similares.</p></article>
-<article><img src="images/pipeline-3.png" alt=""><h3>Busca de funções semelhantes</h3><p>A busca compara vetores com uma base de referência rotulada e ordena os vizinhos mais próximos. Os vizinhos mais próximos são então listados para análise.</p></article>
 </div>
+<figure class="panel"><figcaption>Pipeline da ferramenta</figcaption>
+<img src="images/new/design-pipeline.jpeg" alt="Análise do executável, vetorização das funções e busca de vizinhos criptográficos."></figure>
 </section>
-<section class="results section index-evaluation"><div class="shell"><h2>Avaliação</h2><p>A seção de resultados introduz os resultados obtidos nos testes efetuados. No primeiro resultado, a categoria esperada foi recuperada em 95% dos casos.</p><a class="button" href="resultados.html">Explorar resultados</a></div></section>
-</main>
+<section class="shell section context-section">
+<h2>O desafio da migração pós-quântica</h2>
+<p>Computadores quânticos de grande escala poderão comprometer algoritmos de chave pública como RSA, ECDSA e Diffie-Hellman, usados em comunicações e assinaturas digitais. Preparar a migração exige localizar suas implementações nos sistemas existentes.</p>
+<p>Em 2024, o NIST publicou três padrões de criptografia pós-quântica para estabelecimento de chaves e assinaturas digitais. Esses padrões fazem parte do esforço de preparação para a migração, que também envolve identificar os algoritmos usados pelos sistemas existentes.</p>
+<div class="standards-wrap"><table>
+<caption>Padrões apresentados no TCC</caption>
+<thead><tr>
+<th scope="col">Padrão</th>
+<th scope="col">Finalidade</th>
+<th scope="col">Algoritmo</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">FIPS 203</th>
+<td>Estabelecimento de chaves</td>
+<td>ML-KEM</td>
+</tr>
+<tr>
+<th scope="row">FIPS 204</th>
+<td>Assinatura digital</td>
+<td>ML-DSA</td>
+</tr>
+<tr>
+<th scope="row">FIPS 205</th>
+<td>Assinatura digital</td>
+<td>SLH-DSA</td>
+</tr>
+</tbody>
+</table></div>
+<p class="source-note">Fonte: <a href="https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips">NIST — publicação dos padrões FIPS 203, 204 e 205</a></p>
+<h3>Descoberta criptográfica</h3>
+<p>Essas funções podem estar espalhadas por aplicações e dependências. Em programas legados ou de terceiros, o código-fonte e os nomes das funções podem estar indisponíveis, dificultando a investigação manual em escala.</p>
+<p>A descoberta criptográfica consiste em identificar onde essas implementações estão presentes. Em um inventário de software, bibliotecas de terceiros, versões diferentes e símbolos incompletos tornam o levantamento mais complexo. A análise de binários permite investigar o código disponível mesmo quando não há acesso aos arquivos originais do projeto.</p>
+<p>O PQMap foi proposto para apoiar esse mapeamento por recuperação semântica. A ferramenta compara funções descompiladas com implementações conhecidas e apresenta candidatos semelhantes para que o analista examine aqueles mais relevantes à migração.</p>
+</section>
+<section id="arquitetura" class="shell section"><p class="label">Arquitetura</p>
+<h2>Arquitetura e funcionamento do PQMap</h2>
+<p class="lead">O PQMap representa funções descompiladas como vetores e procura implementações próximas em um conjunto de dados base.</p>
+<section class="method-steps">
+<article class="method-step">
+  <div class="stage-header">
+<p class="label">Etapa 1</p>
+<h2>Análise do binário</h2>
+  </div>
+<figure class="stage-overview"><img src="images/new/pipeline-1.jpeg" alt="Destaque da etapa 1 no pipeline do PQMap." loading="lazy"><figcaption>Etapa de análise binária no pipeline.</figcaption></figure><div>
+<p>O Ghidra é utilizado para, dado um executável, recuperar funções e gerar um pseudocódigo. Cada função é exportada como um registro com endereço, nome (se disponível), o pseudocódigo gerado e metadados estruturais utilizados em análises em sequência.</p>
+</div>
+  <figure><img class="ghidra-logo" src="images/ghidra.png" alt="Logotipo do Ghidra, ferramenta usada para analisar e descompilar os binários."><figcaption>Ferramenta utilizada para descompilação.</figcaption></figure>
+</article>
+<article class="method-step">
+  <div class="stage-header">
+<p class="label">Etapa 2</p>
+<h2>Representação vetorial</h2>
+  </div>
+<figure class="stage-overview"><img src="images/new/pipeline-2.jpeg" alt="Destaque da etapa 2 no pipeline do PQMap." loading="lazy"><figcaption>Etapa de representação semântica no pipeline.</figcaption></figure><div class="vector-explanation">
+<div>
+<h3>Funções no espaço vetorial</h3>
+<p>O modelo transforma o pseudocódigo de cada função em um embedding. Essas representações permitem comparar funções pela proximidade de seus vetores, inclusive entre diferentes bibliotecas e versões.</p>
+</div>
+<figure class="vector-figure"><img src="images/new/design-vectorization-phase.jpeg" alt="Pseudocódigo convertido em embeddings representados em um espaço vetorial." loading="lazy"><figcaption>Representação das funções no espaço vetorial.</figcaption></figure>
+</div>
+<div class="vector-implementation">
+<div>
+<p>O pseudocódigo passa por limpeza e tokenização. O modelo processa até 512 tokens por função, combina as representações dos tokens por média e normaliza o vetor resultante. Assim, funções diferentes podem ser comparadas no mesmo espaço vetorial.</p>
+</div>
+  <figure><img src="images/new/impl-vectorization.jpeg" alt="Implementação da vetorização, incluindo limpeza inicial, tokenização, média dos tokens e normalização L2."><figcaption>Fluxo de implementação da representação.</figcaption></figure>
+</div></article>
+<article class="method-step">
+  <div class="stage-header">
+<p class="label">Etapa 3</p>
+<h2>Busca por vizinhos mais próximos</h2>
+  </div>
+<figure class="stage-overview"><img src="images/new/pipeline-3.jpeg" alt="Destaque da etapa 3 no pipeline do PQMap." loading="lazy"><figcaption>Etapa de busca por similaridade no pipeline.</figcaption></figure><div>
+<p>O vetor da função consultada é comparado com os vetores de uma base de referência rotulada. A busca kNN ordena os candidatos pela similaridade e retorna as funções mais próximas para apoiar a identificação. A base reúne funções de bibliotecas como OpenSSL, mbedTLS, liboqs e libsodium, além de código não criptográfico.</p>
+</div>
+  <figure><img src="images/new/design-search-phase.jpeg" alt="Diagrama da consulta por similaridade e da lista Top-K de funções candidatas."><figcaption>Busca por similaridade e recuperação dos candidatos mais próximos.</figcaption></figure>
+</article>
+</section>
+<section class="table-section"><h2>Treinamento e base de referência</h2>
+<p>O modelo é ajustado com pares de funções. O aprendizado contrastivo aproxima as representações de funções relacionadas e afasta as de funções distintas. Os exemplos abrangem diferentes bibliotecas e versões.</p>
+<p>Os pares positivos são construídos a partir de identificadores canônicos de funções relacionadas. Pares negativos reúnem funções com identidades distintas. Durante o ajuste, a perda contrastiva orienta o modelo a organizar essas representações no espaço vetorial, de modo que a similaridade possa ser usada na recuperação.</p>
+<p>A base de referência inclui implementações de OpenSSL, libgcrypt, liboqs, nettle, mbedTLS, wolfSSL e libsodium, além de bibliotecas não criptográficas. Essa diversidade permite comparar uma consulta com exemplos de criptografia clássica, algoritmos pós-quânticos e código fora do alvo criptográfico.</p>
+<p>Na consulta, a ferramenta compara o vetor de uma função desconhecida com os vetores da base rotulada. A lista resultante oferece exemplos para investigação e ajuda a priorizar a revisão técnica.</p>
+</section></section><section id="resultados" class="shell section results-page"><p class="label">Avaliação</p>
+<h2>Resultados</h2>
+<p class="lead">As tabelas mostram, respectivamente, o desempenho geral considerando um benchmark reduzido de revisão manual, a identificação por categoria e o comportamento quando mudam os nomes das funções (teste de robustez) ou a arquitetura (teste entre arquiteturas).</p>
+<figure class="panel wide-figure evaluation-figure"><img src="images/new/eval-goals.jpeg" alt="Visão dos objetivos e dimensões da avaliação."><figcaption>Apresentação das principais considerações durante a avaliação.</figcaption></figure>
+
+<section class="table-section"><h2>Como a avaliação foi conduzida</h2>
+<p>A avaliação examina pares de funções, a recuperação por similaridade e a identificação de categorias. Na busca, uma função recuperada é considerada relevante quando pertence à mesma categoria da consulta. As categorias abrangem criptografia clássica de chave pública, mecanismos pós-quânticos de encapsulamento, assinaturas pós-quânticas e código não criptográfico.</p>
+<p>O conjunto de rótulos automáticos contém 5.000 consultas. Um benchmark complementar de 1.000 consultas teve os rótulos revisados manualmente e funções auxiliares ambíguas removidas.</p>
+<p>Na avaliação de pares, o sistema distingue funções correspondentes de funções não correspondentes. Na avaliação de recuperação, a consulta gera um ranking de candidatos ordenados por similaridade. A análise por categoria examina se esses vizinhos apoiam a identificação de criptografia clássica relevante para a migração.</p>
+<p>As consultas são avaliadas considerando criptografia clássica de chave pública, mecanismos de encapsulamento pós-quânticos, assinaturas pós-quânticas e código não criptográfico. Os resultados dependem das categorias e dos exemplos disponíveis na base de referência.</p>
+<p><strong>Hit@10</strong> indica se há ao menos um resultado relevante entre os dez primeiros. <strong>Precision@K</strong> mede a proporção de resultados relevantes entre os K primeiros. O <strong>MRR</strong> é a média do inverso da posição do primeiro resultado relevante.</p>
+</section>
+<section class="table-section"><h2>Recuperação semântica</h2>
+<p>O benchmark de revisão manual complementa o conjunto de rótulos automáticos (para o qual os resultados estão apresentados no documento do projeto) e mede se os vizinhos recuperados pertencem à categoria correta.</p>
+<figure class="result-graphic"><img src="images/eval-phase1.png" alt="Visualização da avaliação da recuperação semântica." loading="lazy"><figcaption>Recuperação semântica nos conjuntos avaliados.</figcaption></figure></section>
+<section class="table-section"><h2>Identificação por categoria</h2>
+<p>O conjunto de revisão manual separa criptografia clássica relevante para migração, criptografia pós-quântica e código não criptográfico.</p>
+<p>Na categoria de chave pública clássica, que inclui algoritmos como RSA, ECDSA e Diffie-Hellman, o primeiro candidato pertenceu à categoria esperada em 92,0% das 238 consultas. O resultado serve para priorizar a investigação de implementações que podem precisar de migração, com confirmação posterior por um especialista.</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Categoria</th>
+<th>Consultas</th>
+<th>Hit@1</th>
+<th>Hit@10</th>
+<th>Prec.@1</th>
+<th>Prec.@10</th>
+<th>MRR</th>
+</tr></thead>
+<tbody>
+<tr>
+<th>Chave pública clássica</th>
+<td>238</td>
+<td>0,920</td>
+<td>0,954</td>
+<td>0,920</td>
+<td>0,934</td>
+<td>0,929</td>
+</tr>
+<tr>
+<th>PQC KEM</th>
+<td>251</td>
+<td>0,932</td>
+<td>0,952</td>
+<td>0,932</td>
+<td>0,913</td>
+<td>0,936</td>
+</tr>
+<tr>
+<th>Assinatura PQC</th>
+<td>474</td>
+<td>0,970</td>
+<td>0,994</td>
+<td>0,970</td>
+<td>0,947</td>
+<td>0,974</td>
+</tr>
+<tr>
+<th>Não criptográfico</th>
+<td>37</td>
+<td>1,000</td>
+<td>1,000</td>
+<td>1,000</td>
+<td>0,908</td>
+<td>1,000</td>
+</tr>
+<tr>
+<th>Total</th>
+<td>1.000</td>
+<td>0,950</td>
+<td>0,974</td>
+<td>0,950</td>
+<td>0,934</td>
+<td>0,955</td>
+</tr>
+</tbody>
+</table></div></section>
+<section class="table-section"><h2>Robustez a nomes de função</h2>
+<p>O teste removeu pistas presentes nos nomes das funções. O treinamento com dados sem nomes recuperou parte da queda, enquanto o aumento do contexto para 1.024 tokens não melhorou a categoria clássica.</p>
+<figure class="result-graphic"><img src="images/eval-robustness-1.png" alt="Visualização da avaliação com nomes de função removidos." loading="lazy"><figcaption>Comparação dos cenários com e sem nomes.</figcaption></figure></section>
+<section class="table-section"><h2>Transferência para AArch64</h2>
+<p>O modelo sem nomes foi treinado em x86-64 e avaliado em AArch64 sem usar esses binários no treinamento. A distribuição das categorias é desigual e a amostra KEM contém apenas oito consultas.</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Categoria</th>
+<th>Consultas</th>
+<th>Prec.@1</th>
+<th>Prec.@10</th>
+<th>MRR</th>
+</tr></thead>
+<tbody>
+<tr>
+<th>Chave pública clássica</th>
+<td>2.695</td>
+<td>0,889</td>
+<td>0,847</td>
+<td>0,916</td>
+</tr>
+<tr>
+<th>PQC KEM</th>
+<td>8</td>
+<td>1,000</td>
+<td>0,375</td>
+<td>1,000</td>
+</tr>
+<tr>
+<th>Assinatura PQC</th>
+<td>1.544</td>
+<td>0,750</td>
+<td>0,667</td>
+<td>0,807</td>
+</tr>
+<tr>
+<th>Total</th>
+<td>4.247</td>
+<td>0,838</td>
+<td>0,780</td>
+<td>0,877</td>
+</tr>
+</tbody>
+</table></div></section>
+<section class="table-section">
+<h2>Avaliação com um segundo conjunto de dados</h2>
+<p>Uma avaliação complementar usa bibliotecas de pacotes de distribuição com versões e origem registradas. Os pares são construídos a partir de identidades canônicas de símbolos. Na recuperação, o objetivo é encontrar a função correspondente entre os candidatos elegíveis da mesma biblioteca de referência.</p>
+<p>O conjunto multiversão contém 16.000 pares de treino, 660 de validação e 660 de teste. Os limiares de classificação foram escolhidos na validação. A comparação abaixo usa os mesmos 660 pares e 330 consultas para os três modelos.</p>
+<div class="table-wrap"><table>
+<caption>Comparação diagnóstica no conjunto de teste multiversão</caption>
+<thead><tr>
+<th scope="col">Modelo</th>
+<th scope="col">Precisão</th>
+<th scope="col">Revocação</th>
+<th scope="col">F1</th>
+<th scope="col">MRR</th>
+<th scope="col">Recall@1</th>
+<th scope="col">Recall@10</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Modelo inicial</th>
+<td>0,9548</td>
+<td>0,9606</td>
+<td>0,9577</td>
+<td>0,9241</td>
+<td>0,9000</td>
+<td>0,9664</td>
+</tr>
+<tr>
+<th scope="row">Ajuste v3</th>
+<td>0,9149</td>
+<td>0,9121</td>
+<td>0,9135</td>
+<td>0,8606</td>
+<td>0,8258</td>
+<td>0,9240</td>
+</tr>
+<tr>
+<th scope="row">Ajuste multiversão v4</th>
+<td>0,9396</td>
+<td>0,9424</td>
+<td>0,9410</td>
+<td>0,8986</td>
+<td>0,8637</td>
+<td>0,9603</td>
+</tr>
+</tbody>
+</table></div>
+<p>O ajuste multiversão recuperou parte da diferença em relação ao modelo inicial. O conjunto de teste já havia sido usado na comparação de modelos, e a galeria de referência foi compartilhada com o treinamento. O histórico completo de exposição do modelo inicial aos dados também é desconhecido.</p>
+<h3>Teste complementar entre arquiteturas</h3>
+<p>Uma segunda comparação mede a recuperação em consultas amd64 e arm64 das bibliotecas Mbed TLS e Nettle. O ajuste v5 acrescenta pares entre arquiteturas ao treinamento. As métricas abaixo usam as mesmas consultas para comparar v4 e v5 em cada condição.</p>
+<div class="table-wrap"><table>
+<caption>Recuperação entre arquiteturas — comparação v4 e v5</caption>
+<thead><tr>
+<th scope="col">Biblioteca</th>
+<th scope="col">Arquitetura da consulta</th>
+<th scope="col">Consultas</th>
+<th scope="col">MRR v4</th>
+<th scope="col">MRR v5</th>
+<th scope="col">Recall@1 v4</th>
+<th scope="col">Recall@1 v5</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Mbed TLS</th>
+<td>amd64</td>
+<td>33</td>
+<td>0,7770</td>
+<td>0,8194</td>
+<td>0,7121</td>
+<td>0,7727</td>
+</tr>
+<tr>
+<th scope="row">Mbed TLS</th>
+<td>arm64</td>
+<td>33</td>
+<td>0,7304</td>
+<td>0,7645</td>
+<td>0,6818</td>
+<td>0,6818</td>
+</tr>
+<tr>
+<th scope="row">Nettle</th>
+<td>amd64</td>
+<td>227</td>
+<td>0,9081</td>
+<td>0,9108</td>
+<td>0,8491</td>
+<td>0,8579</td>
+</tr>
+<tr>
+<th scope="row">Nettle</th>
+<td>arm64</td>
+<td>227</td>
+<td>0,8614</td>
+<td>0,8759</td>
+<td>0,7874</td>
+<td>0,8095</td>
+</tr>
+</tbody>
+</table></div>
+<p>O MRR em arm64 foi maior com v5 nas duas bibliotecas. Intervalos de bootstrap pareado para as diferenças incluíram zero. As consultas usam binários reservados, mas a maioria de suas identidades havia aparecido nos pilotos anteriores e as galerias foram compartilhadas com o treinamento v4. Os resultados descrevem as bibliotecas e versões avaliadas.</p>
+</section></section></main>
 <footer class="shell site-footer"><span>Vinícius de Paula</span><span>Orientador · Prof. Dr. Marcos Simplício Júnior</span></footer>
 </body>
 </html>
