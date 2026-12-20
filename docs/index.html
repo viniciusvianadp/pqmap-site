@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="PQMap identifica funções criptográficas em binários para apoiar a análise da migração pós-quântica.">
 <title>PQMap | Apresentação</title>
-<link rel="stylesheet" href="style.css?v=6cbc68875ce6">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="shell site-header">
   <a class="wordmark" href="#inicio">PQ<span>Map</span></a>
   <nav aria-label="Navegação principal">
     <a href="#inicio">Visão geral</a><a href="#arquitetura">Arquitetura</a><a href="#resultados">Resultados</a></nav>
-</header>
+<div class="languages" role="group" aria-label="Idioma"><a lang="pt-BR" hreflang="pt-BR" href="index.html" aria-current="true">Português (BR)</a><a lang="en" hreflang="en" href="en/index.html">English</a></div></header>
 <main id="inicio">
 <section class="hero shell">
 <div>
@@ -183,9 +183,7 @@
 </tr>
 </tbody>
 </table></div></section>
-<section class="table-section"><h2>Robustez a nomes de função</h2>
-<p>O teste removeu pistas presentes nos nomes das funções. O treinamento com dados sem nomes recuperou parte da queda, enquanto o aumento do contexto para 1.024 tokens não melhorou a categoria clássica.</p>
-<figure class="result-graphic"><img src="images/eval-robustness-1.png" alt="Visualização da avaliação com nomes de função removidos." loading="lazy"><figcaption>Comparação dos cenários com e sem nomes.</figcaption></figure></section>
+<section class="table-section"><h2>Robustez a nomes de função</h2><p>Cada teste usou 5.000 consultas. Os nomes foram normalizados após a descompilação. As barras mostram o MRR geral e a Precision@1 na categoria clássica.</p><figure class="ablation"><h3>Efeito da remoção dos nomes</h3><div class="variant"><strong>Com nomes</strong><div><span>MRR</span><i aria-hidden="true" style="--score:98.5%"></i><b>0,985</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:92.4%"></i><b>0,924</b></div></div><div class="variant"><strong>Sem nomes</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.3%"></i><b>0,933</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:83.1%"></i><b>0,831</b></div></div><figcaption>No modelo original, remover os nomes reduziu o MRR de 0,985 para 0,933.</figcaption></figure><figure class="ablation"><h3>Treino sem nomes e balanceamento por categoria</h3><div class="variant"><strong>Sem adaptação</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.3%"></i><b>0,933</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:83.1%"></i><b>0,831</b></div></div><div class="variant"><strong>Treino sem nomes</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.3%"></i><b>0,943</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.4%"></i><b>0,854</b></div></div><div class="variant"><strong>Treino balanceado</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.5%"></i><b>0,945</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.6%"></i><b>0,856</b></div></div><figcaption>O treino sem nomes elevou a Precision@1 clássica de 0,831 para 0,854. Com balanceamento, chegou a 0,856.</figcaption></figure><figure class="ablation"><h3>Tamanho do contexto sem nomes</h3><div class="variant"><strong>512 tokens (ref.)</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.3%"></i><b>0,943</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.4%"></i><b>0,854</b></div></div><div class="variant"><strong>1.024 tokens</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.4%"></i><b>0,934</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:81.4%"></i><b>0,814</b></div></div><figcaption>A variante de 1.024 tokens teve Precision@1 clássica de 0,814. A referência é o modelo treinado sem nomes, sem balanceamento.</figcaption></figure></section>
 <section class="table-section"><h2>Transferência para AArch64</h2>
 <p>O modelo sem nomes foi treinado em x86-64 e avaliado em AArch64 sem usar esses binários no treinamento. A distribuição das categorias é desigual e a amostra KEM contém apenas oito consultas.</p>
 <div class="table-wrap"><table>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="PQMap identifies cryptographic functions in binaries to support post-quantum migration planning." name="description"/>
+<title>PQMap | Presentation</title>
+<link href="../style.css?v=2" rel="stylesheet"/>
+</head>
+<body>
+<header class="shell site-header">
+<a class="wordmark" href="#inicio">PQ<span>Map</span></a>
+<nav aria-label="Main navigation">
+<a href="#inicio">Overview</a><a href="#arquitetura">Architecture</a><a href="#resultados">Results</a></nav>
+<div class="languages" role="group" aria-label="Language"><a lang="pt-BR" hreflang="pt-BR" href="../index.html">Português (BR)</a><a lang="en" hreflang="en" href="index.html" aria-current="true">English</a></div></header>
+<main id="inicio">
+<section class="hero shell">
+<div>
+<p class="label">Capstone Project · Computer Engineering · 2026</p>
+<h1>Identifying and mapping cryptographic functions in binaries</h1>
+<p class="lead">PQMap uses decompiled code to retrieve similar functions and help analysts locate cryptographic implementations that warrant review during post-quantum migration.</p>
+<a class="button" href="../pqmap-presentation.pdf">View slides (PDF)</a>
+</div>
+<figure class="panel"><figcaption>Processing pipeline</figcaption>
+<img alt="Executable analysis, function vectorization and search for cryptographic neighbors." src="../images/new/design-pipeline.jpeg"/></figure>
+</section>
+<section class="shell section context-section">
+<h2>The challenge of post-quantum migration</h2>
+<p>Large-scale quantum computers could compromise public-key algorithms such as RSA, ECDSA and Diffie-Hellman, which underpin secure communications and digital signatures. Preparing for migration requires locating these implementations in existing systems.</p>
+<p>In 2024, NIST published three post-quantum cryptography standards for key establishment and digital signatures. These standards are part of a broader migration effort that also involves identifying the algorithms already in use.</p>
+<div class="standards-wrap"><table>
+<caption>Standards published by NIST</caption>
+<thead><tr>
+<th scope="col">Standard</th>
+<th scope="col">Purpose</th>
+<th scope="col">Algorithm</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">FIPS 203</th>
+<td>Key establishment</td>
+<td>ML-KEM</td>
+</tr>
+<tr>
+<th scope="row">FIPS 204</th>
+<td>Digital signature</td>
+<td>ML-DSA</td>
+</tr>
+<tr>
+<th scope="row">FIPS 205</th>
+<td>Digital signature</td>
+<td>SLH-DSA</td>
+</tr>
+</tbody>
+</table></div>
+<p class="source-note">Source <a href="https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips">NIST announces FIPS 203, 204 and 205</a></p>
+<h3>Cryptographic discovery</h3>
+<p>These functions may be scattered across applications and dependencies. Legacy and third-party software may lack accessible source code and function names, making large-scale manual investigation difficult.</p>
+<p>Cryptographic discovery involves locating these implementations. Third-party libraries, multiple versions and incomplete symbols complicate software inventories. Binary analysis lets analysts examine the available code even without access to the original project files.</p>
+<p>PQMap uses semantic retrieval to support this mapping process. It compares decompiled functions with known implementations and presents similar candidates so analysts can review those most relevant to migration.</p>
+</section>
+<section class="shell section" id="arquitetura"><p class="label">Architecture</p>
+<h2>How PQMap works</h2>
+<p class="lead">PQMap represents decompiled functions as vectors and searches a reference dataset for similar implementations.</p>
+<section class="method-steps">
+<article class="method-step">
+<div class="stage-header">
+<p class="label">Step 1</p>
+<h2>Binary analysis</h2>
+</div>
+<figure class="stage-overview"><img alt="Step 1 highlighted in the PQMap pipeline." loading="lazy" src="../images/new/pipeline-1.jpeg"/><figcaption>Binary analysis in the pipeline.</figcaption></figure><div>
+<p>Ghidra recovers functions from an executable and generates pseudocode. Each exported record contains the function address, name (if available), pseudocode and structural metadata for subsequent analysis.</p>
+</div>
+<figure><img alt="Logo of Ghidra, the binary analysis and decompilation tool." class="ghidra-logo" src="../images/ghidra.png"/><figcaption>Decompiler used by PQMap.</figcaption></figure>
+</article>
+<article class="method-step">
+<div class="stage-header">
+<p class="label">Step 2</p>
+<h2>Vector representation</h2>
+</div>
+<figure class="stage-overview"><img alt="Step 2 highlighted in the PQMap pipeline." loading="lazy" src="../images/new/pipeline-2.jpeg"/><figcaption>Semantic representation in the pipeline.</figcaption></figure><div class="vector-explanation">
+<div>
+<h3>Functions in vector space</h3>
+<p>The model converts each function’s pseudocode into an embedding. The distance between vectors lets us compare functions across libraries and versions.</p>
+</div>
+<figure class="vector-figure"><img alt="Pseudocode converted into embeddings in vector space." loading="lazy" src="../images/new/design-vectorization-phase.jpeg"/><figcaption>Functions represented in vector space.</figcaption></figure>
+</div>
+<div class="vector-implementation">
+<div>
+<p>After cleaning and tokenization, the model processes up to 512 tokens per function, averages their representations and normalizes the resulting vector. This allows different functions to be compared in the same vector space.</p>
+</div>
+<figure><img alt="Vectorization with cleaning, tokenization, mean pooling and L2 normalization." src="../images/new/impl-vectorization.jpeg"/><figcaption>How PQMap generates vectors.</figcaption></figure>
+</div></article>
+<article class="method-step">
+<div class="stage-header">
+<p class="label">Step 3</p>
+<h2>Nearest neighbor search</h2>
+</div>
+<figure class="stage-overview"><img alt="Step 3 highlighted in the PQMap pipeline." loading="lazy" src="../images/new/pipeline-3.jpeg"/><figcaption>Similarity search in the pipeline.</figcaption></figure><div>
+<p>PQMap compares the query vector with vectors in a labeled reference dataset. A kNN search ranks candidates by similarity and returns the closest functions to help identify the query. The dataset includes functions from OpenSSL, mbedTLS, liboqs and libsodium, as well as non-cryptographic code.</p>
+</div>
+<figure><img alt="Similarity query and top K candidate functions." src="../images/new/design-search-phase.jpeg"/><figcaption>Similarity search and retrieval of the nearest candidates.</figcaption></figure>
+</article>
+</section>
+<section class="table-section"><h2>Training and reference dataset</h2>
+<p>The model is fine-tuned on function pairs from several libraries and versions. Contrastive learning brings representations of related functions closer together and pushes unrelated ones apart.</p>
+<p>Canonical identifiers link related functions into positive pairs. Negative pairs contain functions with distinct identities. During fine-tuning, contrastive loss guides the arrangement of these representations in vector space so that similarity can drive retrieval.</p>
+<p>The reference dataset includes implementations from OpenSSL, libgcrypt, liboqs, nettle, mbedTLS, wolfSSL and libsodium, along with non-cryptographic libraries. This variety allows comparisons with classical cryptography, post-quantum algorithms and code outside the target categories.</p>
+<p>At query time, PQMap compares the vector of an unknown function with the labeled reference vectors. The resulting list provides examples for investigation and helps prioritize technical review.</p>
+</section></section><section class="shell section results-page" id="resultados"><p class="label">Evaluation</p>
+<h2>Results</h2>
+<p class="lead">The tables show overall performance on a smaller, manually reviewed benchmark, identification by category, robustness to changes in function names and performance across architectures.</p>
+<figure class="panel wide-figure evaluation-figure"><img alt="Evaluation goals and dimensions." src="../images/new/eval-goals.jpeg"/><figcaption>Key evaluation considerations.</figcaption></figure>
+<section class="table-section"><h2>Evaluation method</h2>
+<p>The evaluation covers function pairs, similarity retrieval and category identification. A retrieved function counts as relevant if it belongs to the same category as the query. The categories cover classical public-key cryptography, post-quantum key encapsulation mechanisms, post-quantum signatures and non-cryptographic code.</p>
+<p>The automatically labeled dataset contains 5,000 queries. For a separate benchmark of 1,000 queries, labels were reviewed manually and ambiguous helper functions were removed.</p>
+<p>In pair evaluation, the system distinguishes matching functions from unrelated ones. In retrieval, each query produces a ranked list of candidates ordered by similarity. The category analysis examines whether these neighbors help identify classical cryptography relevant to migration.</p>
+<p>Queries span classical public-key cryptography, post-quantum key encapsulation mechanisms, post-quantum signatures and non-cryptographic code. Results depend on the categories and examples in the reference dataset.</p>
+<p><strong>Hit@10</strong> indicates whether at least one of the first ten results is relevant. <strong>Precision@K</strong> measures the proportion of relevant results among the top K. <strong>MRR</strong> is the mean reciprocal rank of the first relevant result.</p>
+</section>
+<section class="table-section"><h2>Semantic retrieval</h2>
+<p>The manually reviewed benchmark complements the automatically labeled dataset, whose results appear in the project report. It measures whether retrieved neighbors belong to the correct category.</p>
+<figure class="result-graphic"><img alt="Semantic retrieval results." loading="lazy" src="../images/eval-phase1.png"/><figcaption>Semantic retrieval on both datasets.</figcaption></figure></section>
+<section class="table-section"><h2>Identification by category</h2>
+<p>The manually reviewed dataset distinguishes migration-relevant classical cryptography, post-quantum cryptography and non-cryptographic code.</p>
+<p>For classical public-key algorithms such as RSA, ECDSA and Diffie-Hellman, the first candidate belonged to the expected category in 92.0% of 238 queries. This helps prioritize implementations for expert review to confirm whether migration is necessary.</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Category</th>
+<th>Queries</th>
+<th>Hit@1</th>
+<th>Hit@10</th>
+<th>Prec.@1</th>
+<th>Prec.@10</th>
+<th>MRR</th>
+</tr></thead>
+<tbody>
+<tr>
+<th>Classical public key</th>
+<td>238</td>
+<td>0.920</td>
+<td>0.954</td>
+<td>0.920</td>
+<td>0.934</td>
+<td>0.929</td>
+</tr>
+<tr>
+<th>PQC KEM</th>
+<td>251</td>
+<td>0.932</td>
+<td>0.952</td>
+<td>0.932</td>
+<td>0.913</td>
+<td>0.936</td>
+</tr>
+<tr>
+<th>PQC signature</th>
+<td>474</td>
+<td>0.970</td>
+<td>0.994</td>
+<td>0.970</td>
+<td>0.947</td>
+<td>0.974</td>
+</tr>
+<tr>
+<th>Non-cryptographic</th>
+<td>37</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.908</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>Total</th>
+<td>1,000</td>
+<td>0.950</td>
+<td>0.974</td>
+<td>0.950</td>
+<td>0.934</td>
+<td>0.955</td>
+</tr>
+</tbody>
+</table></div></section>
+<section class="table-section"><h2>Robustness to function name removal</h2><p>Each test used 5,000 queries. Names were normalized after decompilation. Bars show overall MRR and Precision@1 for classical public-key cryptography.</p><figure class="ablation"><h3>Effect of removing function names</h3><div class="variant"><strong>With names</strong><div><span>MRR</span><i aria-hidden="true" style="--score:98.5%"></i><b>0.985</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:92.4%"></i><b>0.924</b></div></div><div class="variant"><strong>Without names</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.3%"></i><b>0.933</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:83.1%"></i><b>0.831</b></div></div><figcaption>Removing names reduced the original model’s MRR from 0.985 to 0.933.</figcaption></figure><figure class="ablation"><h3>Training without names and balancing categories</h3><div class="variant"><strong>No adaptation</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.3%"></i><b>0.933</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:83.1%"></i><b>0.831</b></div></div><div class="variant"><strong>Trained without names</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.3%"></i><b>0.943</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.4%"></i><b>0.854</b></div></div><div class="variant"><strong>Balanced training</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.5%"></i><b>0.945</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.6%"></i><b>0.856</b></div></div><figcaption>Training without names raised classical Precision@1 from 0.831 to 0.854. Balancing categories brought it to 0.856.</figcaption></figure><figure class="ablation"><h3>Context length without function names</h3><div class="variant"><strong>512 tokens (ref.)</strong><div><span>MRR</span><i aria-hidden="true" style="--score:94.3%"></i><b>0.943</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:85.4%"></i><b>0.854</b></div></div><div class="variant"><strong>1,024 tokens</strong><div><span>MRR</span><i aria-hidden="true" style="--score:93.4%"></i><b>0.934</b></div><div><span>Precision@1</span><i aria-hidden="true" style="--score:81.4%"></i><b>0.814</b></div></div><figcaption>The 1,024-token variant scored 0.814 on classical Precision@1. The reference is the model trained without names or category balancing.</figcaption></figure></section>
+<section class="table-section"><h2>Transfer to AArch64</h2>
+<p>The model trained without function names on x86-64 was evaluated on AArch64 binaries excluded from training. Categories are unevenly distributed, with only eight KEM queries.</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Category</th>
+<th>Queries</th>
+<th>Prec.@1</th>
+<th>Prec.@10</th>
+<th>MRR</th>
+</tr></thead>
+<tbody>
+<tr>
+<th>Classical public key</th>
+<td>2,695</td>
+<td>0.889</td>
+<td>0.847</td>
+<td>0.916</td>
+</tr>
+<tr>
+<th>PQC KEM</th>
+<td>8</td>
+<td>1.000</td>
+<td>0.375</td>
+<td>1.000</td>
+</tr>
+<tr>
+<th>PQC signature</th>
+<td>1,544</td>
+<td>0.750</td>
+<td>0.667</td>
+<td>0.807</td>
+</tr>
+<tr>
+<th>Total</th>
+<td>4,247</td>
+<td>0.838</td>
+<td>0.780</td>
+<td>0.877</td>
+</tr>
+</tbody>
+</table></div></section>
+<section class="table-section">
+<h2>Evaluation on a second dataset</h2>
+<p>To document dataset construction and make it reproducible, a supplementary evaluation used libraries extracted from Debian and Ubuntu packages with recorded versions and origins. Ghidra exported functions from the binaries. Available symbols were mapped to canonical identifiers to form positive and negative pairs.</p>
+<p>Training, validation and test splits used disjoint function identities. Split files, configurations, run logs and hashes of selected artifacts document the procedure. Multi-version fine-tuning started from the previous model checkpoint, also used in the v2 evaluations.</p>
+<p>The multi-version dataset contains 16,000 training pairs, 660 validation pairs and 660 test pairs. Classification thresholds were selected on the validation set. All three models were compared on the same 660 pairs and 330 queries.</p>
+<div class="table-wrap"><table>
+<caption>Diagnostic comparison on the multi-version test set</caption>
+<thead><tr>
+<th scope="col">Model</th>
+<th scope="col">Precision</th>
+<th scope="col">Recall</th>
+<th scope="col">F1</th>
+<th scope="col">MRR</th>
+<th scope="col">Recall@1</th>
+<th scope="col">Recall@10</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Initial model</th>
+<td>0.9548</td>
+<td>0.9606</td>
+<td>0.9577</td>
+<td>0.9241</td>
+<td>0.9000</td>
+<td>0.9664</td>
+</tr>
+<tr>
+<th scope="row">v3 fine-tuning</th>
+<td>0.9149</td>
+<td>0.9121</td>
+<td>0.9135</td>
+<td>0.8606</td>
+<td>0.8258</td>
+<td>0.9240</td>
+</tr>
+<tr>
+<th scope="row">v4 multi-version fine-tuning</th>
+<td>0.9396</td>
+<td>0.9424</td>
+<td>0.9410</td>
+<td>0.8986</td>
+<td>0.8637</td>
+<td>0.9603</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multi-version fine-tuning narrowed the gap with the initial model. The test set had already been used to compare models, and the reference gallery was shared with training. The initial model’s full history of exposure to the data is also unknown.</p>
+</section></section></main>
+<footer class="shell site-footer"><span>Vinícius de Paula</span><span>Advisor · Prof. Dr. Marcos Simplício Júnior</span></footer>
+</body>
+</html>
