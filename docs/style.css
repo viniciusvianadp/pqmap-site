@@ -164,7 +164,8 @@ a:focus-visible,summary:focus-visible{outline-color:#3977a4}
 .screen-stats dd{margin:0;color:var(--accent);font-weight:750;font-size:2rem}
 .screen-stats dt{font-size:.95rem}
 .screen-bars{padding:0;margin:1rem 0 1.5rem;list-style:none;font-size:.91rem}
-.screen-bars li{display:grid;grid-template-columns:6rem 1fr 4rem;align-items:center;gap:.75rem;padding:.16rem 0}
+.screen-bars li{display:grid;grid-template-columns:7.5em 1fr 4rem;align-items:center;gap:.75rem;padding:.16rem 0}
+.screen-bars span{white-space:nowrap}
 .screen-bars i{display:block;height:.72rem;background:var(--accent);border-radius:0 .2rem .2rem 0}
 .screen-bars strong{text-align:right;font-variant-numeric:tabular-nums}
 .screening details{border-block:1px solid var(--line);padding:.9rem 0;margin-bottom:1.6rem}
@@ -174,5 +175,5 @@ a:focus-visible,summary:focus-visible{outline-color:#3977a4}
  .screen-stats{grid-template-columns:1fr;gap:.4rem}
  .screen-stats div{flex-direction:row-reverse;align-items:center;gap:1rem;padding:.55rem .8rem;border-top:none;border-left:3px solid var(--accent)}
  .screen-stats dd{min-width:4.4rem;font-size:1.3rem}
- .screen-bars li{grid-template-columns:5.4rem 1fr 3.8rem;gap:.3rem;font-size:.83rem}
+ .screen-bars li{grid-template-columns:7.5em 1fr 3.8rem;gap:.3rem;font-size:.83rem}
 }
