@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resultados | PQMap</title><link rel="stylesheet" href="style.css?v=2"></head>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resultados | PQMap</title><link rel="stylesheet" href="style.css?v=3"></head>
 <body><header class="shell site-header"><a class="wordmark" href="index.html">PQ<span>Map</span></a><nav aria-label="Navegação principal"><a href="index.html">Visão geral</a><a href="metodo.html">Arquitetura</a><a aria-current="page" href="resultados.html">Resultados</a><a href="projeto.html">Sobre o projeto</a></nav><div class="languages" role="group" aria-label="Idioma"><a lang="pt-BR" hreflang="pt-BR" href="resultados.html" aria-current="true">Português (BR)</a><a lang="en" hreflang="en" href="en/resultados.html">English</a></div></header>
 <main class="shell section results-page"><p class="label">Avaliação</p><h1>Resultados</h1><p class="lead">As tabelas mostram, respectivamente, o desempenho geral considerando um benchmark reduzido de revisão manual, a identificação por categoria e o comportamento quando mudam os nomes das funções (teste de robustez) ou a arquitetura (teste entre arquiteturas).</p>
 <figure class="panel wide-figure evaluation-figure"><img src="images/eval-goals.png" alt="Visão dos objetivos e dimensões da avaliação."><figcaption>Apresentação das principais considerações durante a avaliação.</figcaption></figure>
@@ -12,4 +12,52 @@
 <section class="table-section"><h2>Identificação por categoria</h2><p>O conjunto de revisão manual separa criptografia clássica relevante para migração, criptografia pós-quântica e código não criptográfico.</p><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Consultas</th><th>Hit@1</th><th>Hit@10</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th></tr></thead><tbody><tr><th>Chave pública clássica</th><td>238</td><td>0,920</td><td>0,954</td><td>0,920</td><td>0,934</td><td>0,929</td></tr><tr><th>PQC KEM</th><td>251</td><td>0,932</td><td>0,952</td><td>0,932</td><td>0,913</td><td>0,936</td></tr><tr><th>Assinatura PQC</th><td>474</td><td>0,970</td><td>0,994</td><td>0,970</td><td>0,947</td><td>0,974</td></tr><tr><th>Não criptográfico</th><td>37</td><td>1,000</td><td>1,000</td><td>1,000</td><td>0,908</td><td>1,000</td></tr><tr><th>Total</th><td>1.000</td><td>0,950</td><td>0,974</td><td>0,950</td><td>0,934</td><td>0,955</td></tr></tbody></table></div></section>
 <section class="table-section"><h2>Robustez a nomes de função</h2><p>O teste removeu pistas presentes nos nomes das funções. O treinamento com dados sem nomes recuperou parte da queda, enquanto o aumento do contexto para 1.024 tokens não melhorou a categoria clássica.</p><div class="table-wrap"><table><thead><tr><th>Representação</th><th>Consultas</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th><th>Prec.@1 clássica</th><th>MRR clássica</th></tr></thead><tbody><tr><th>Pseudocódigo com nomes</th><td>5.000</td><td>0,983</td><td>0,979</td><td>0,985</td><td>0,924</td><td>0,931</td></tr><tr><th>Sem nomes, sem adaptação</th><td>5.000</td><td>0,918</td><td>0,889</td><td>0,933</td><td>0,831</td><td>0,860</td></tr><tr><th>Treinado sem nomes</th><td>5.000</td><td>0,934</td><td>0,906</td><td>0,943</td><td>0,854</td><td>0,877</td></tr><tr><th>Treinado sem nomes e balanceado</th><td>5.000</td><td>0,934</td><td>0,911</td><td>0,945</td><td>0,856</td><td>0,880</td></tr><tr><th>Sem nomes, 1.024 tokens</th><td>5.000</td><td>0,920</td><td>0,892</td><td>0,934</td><td>0,814</td><td>0,843</td></tr></tbody></table></div></section>
 <section class="table-section"><h2>Transferência para AArch64</h2><p>O modelo sem nomes foi treinado em x86-64 e avaliado em AArch64 sem usar esses binários no treinamento. A distribuição das categorias é desigual e a amostra KEM contém apenas oito consultas.</p><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Consultas</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th></tr></thead><tbody><tr><th>Chave pública clássica</th><td>2.695</td><td>0,889</td><td>0,847</td><td>0,916</td></tr><tr><th>PQC KEM</th><td>8</td><td>1,000</td><td>0,375</td><td>1,000</td></tr><tr><th>Assinatura PQC</th><td>1.544</td><td>0,750</td><td>0,667</td><td>0,807</td></tr><tr><th>Total</th><td>4.247</td><td>0,838</td><td>0,780</td><td>0,877</td></tr></tbody></table></div></section>
+
+<section class="table-section screening" id="screening">
+<h2>Triagem de um binário completo</h2>
+<p>A triagem de um binário completo ajuda a localizar funções criptográficas que podem exigir revisão durante a migração pós-quântica. O PQMap analisa todas as funções para as quais o Ghidra consegue gerar pseudocódigo utilizável.</p>
+<p>O PQMap converte o pseudocódigo de cada função em um vetor e o compara com vetores de implementações criptográficas conhecidas. O resultado é uma lista de até dez funções, com seus endereços e possíveis correspondências.</p>
+<h3>Quanto tempo leva a triagem?</h3>
+<p>Na CPU local, a geração dos vetores e o carregamento do modelo consumiram 99,2% do tempo total. Repetimos o experimento no Colab com uma NVIDIA L4 para medir quanto a inferência em GPU poderia reduzir o tempo entre a execução do PQMap e a gravação da lista de funções.</p>
+<p>Na maior biblioteca avaliada, a <code>libcrypto</code>, a triagem de 10.749 funções levou cerca de 7 minutos no Colab e 7 horas e 7 minutos na CPU local.</p>
+<dl class="screen-stats">
+<div><dt>Aceleração no conjunto</dt><dd>42,4×</dd></div>
+<div><dt>Maior aceleração (libcrypto)</dt><dd>61,1×</dd></div>
+<div><dt>Mesmo primeiro candidato nos resultados em comum</dt><dd>100%</dd></div>
+</dl>
+<p>Cada um dos 12 binários passou por cinco execuções medidas em cada ambiente, com o mesmo modelo e 16 referências. O gráfico divide a mediana do tempo na CPU local pela mediana no Colab. A aceleração no conjunto compara as somas das medianas. Além da GPU, os computadores e a precisão numérica também diferiram.</p>
+<h3>Aceleração por binário</h3>
+<ul class="screen-bars">
+<li><span>rsa-verify</span><i aria-hidden="true" style="width:3.98%"></i><strong>2,43×</strong></li>
+<li><span>dh-exchange</span><i aria-hidden="true" style="width:4.62%"></i><strong>2,82×</strong></li>
+<li><span>dh-embedded</span><i aria-hidden="true" style="width:9.46%"></i><strong>5,78×</strong></li>
+<li><span>mbedx509</span><i aria-hidden="true" style="width:30.88%"></i><strong>18,86×</strong></li>
+<li><span>mbedtls</span><i aria-hidden="true" style="width:42.68%"></i><strong>26,07×</strong></li>
+<li><span>hogweed</span><i aria-hidden="true" style="width:55.71%"></i><strong>34,03×</strong></li>
+<li><span>nettle</span><i aria-hidden="true" style="width:53.20%"></i><strong>32,50×</strong></li>
+<li><span>libsodium</span><i aria-hidden="true" style="width:60.49%"></i><strong>36,95×</strong></li>
+<li><span>libgcrypt</span><i aria-hidden="true" style="width:40.60%"></i><strong>24,80×</strong></li>
+<li><span>mbedcrypto</span><i aria-hidden="true" style="width:71.49%"></i><strong>43,67×</strong></li>
+<li><span>libssl</span><i aria-hidden="true" style="width:77.25%"></i><strong>47,19×</strong></li>
+<li><span>libcrypto</span><i aria-hidden="true" style="width:100.00%"></i><strong>61,09×</strong></li>
+</ul>
+<details><summary>Ver tempos e contagens de funções</summary>
+<div class="table-wrap" tabindex="0"><table><caption>Medianas em horas, minutos e segundos</caption><thead><tr><th scope="col">Binário</th><th scope="col">Funções</th><th scope="col">CPU local</th><th scope="col">Colab L4</th><th scope="col">Aceleração</th></tr></thead>
+<tbody>
+<tr><th scope="row">rsa-verify</th><td>22</td><td>0:01:03</td><td>0:00:26</td><td>2,43×</td></tr>
+<tr><th scope="row">dh-exchange</th><td>26</td><td>0:01:13</td><td>0:00:26</td><td>2,82×</td></tr>
+<tr><th scope="row">dh-embedded</th><td>62</td><td>0:02:38</td><td>0:00:27</td><td>5,78×</td></tr>
+<tr><th scope="row">mbedx509</th><td>295</td><td>0:11:54</td><td>0:00:38</td><td>18,86×</td></tr>
+<tr><th scope="row">mbedtls</th><td>602</td><td>0:24:05</td><td>0:00:55</td><td>26,07×</td></tr>
+<tr><th scope="row">hogweed</th><td>642</td><td>0:25:34</td><td>0:00:45</td><td>34,03×</td></tr>
+<tr><th scope="row">nettle</th><td>755</td><td>0:30:07</td><td>0:00:56</td><td>32,50×</td></tr>
+<tr><th scope="row">libsodium</th><td>1013</td><td>0:40:21</td><td>0:01:06</td><td>36,95×</td></tr>
+<tr><th scope="row">libgcrypt</th><td>1337</td><td>0:53:35</td><td>0:02:10</td><td>24,80×</td></tr>
+<tr><th scope="row">mbedcrypto</th><td>1514</td><td>1:00:14</td><td>0:01:23</td><td>43,67×</td></tr>
+<tr><th scope="row">libssl</th><td>2159</td><td>1:25:43</td><td>0:01:49</td><td>47,19×</td></tr>
+<tr><th scope="row">libcrypto</th><td>10749</td><td>7:07:08</td><td>0:07:00</td><td>61,09×</td></tr>
+</tbody></table></div></details>
+<h3>Consistência dos resultados</h3>
+<p>Com precisão mista na GPU, o primeiro candidato foi o mesmo nos 500 resultados por similaridade em comum, incluindo repetições. Em três binários, a ordem, os candidatos ou a lista de funções mudou. Uma execução adicional em FP32 por binário afetado reproduziu as listas e a ordem da CPU nos três casos. Os tempos do gráfico usam precisão mista na GPU.</p>
+</section>
 </main><footer class="shell site-footer"><a href="metodo.html">Método</a><a href="projeto.html">Projeto</a></footer></body></html>

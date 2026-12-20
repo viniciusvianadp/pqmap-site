@@ -6,7 +6,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="PQMap identifies cryptographic functions in binaries to support post-quantum migration planning." name="description"/>
 <title>PQMap | Presentation</title>
-<link href="../style.css?v=2" rel="stylesheet"/>
+<link href="../style.css?v=3" rel="stylesheet"/>
 </head>
 <body>
 <header class="shell site-header">
@@ -272,7 +272,55 @@
 </tbody>
 </table></div>
 <p>Multi-version fine-tuning narrowed the gap with the initial model. The test set had already been used to compare models, and the reference gallery was shared with training. The initial model’s full history of exposure to the data is also unknown.</p>
-</section></section></main>
+</section>
+<section class="table-section screening" id="screening">
+<h2>Screening an entire binary</h2>
+<p>Whole-binary screening helps locate cryptographic functions that may need review during post-quantum migration. PQMap analyzes all functions with usable pseudocode recovered by Ghidra.</p>
+<p>PQMap converts each function’s pseudocode into a vector and compares it with known cryptographic implementations. The screening results list up to ten functions, their addresses and possible matches.</p>
+<h3>How long does screening take?</h3>
+<p>On the local CPU, generating vectors and loading the model accounted for 99.2% of total runtime. We repeated the benchmark on Colab with an NVIDIA L4 to see how much GPU inference could reduce the time from launching PQMap to saving the shortlist.</p>
+<p>For the largest library, <code>libcrypto</code>, PQMap screened 10,749 functions in about 7 minutes on Colab, compared with 7 hours and 7 minutes on the local CPU.</p>
+<dl class="screen-stats">
+<div><dt>Overall speedup</dt><dd>42.4×</dd></div>
+<div><dt>Largest speedup (libcrypto)</dt><dd>61.1×</dd></div>
+<div><dt>Top candidate agreement on shared results</dt><dd>100%</dd></div>
+</dl>
+<p>Each of the 12 binaries ran five times per environment with the same model and 16 references. Each bar divides the local CPU median time by the Colab median. Overall speedup compares the sums of these medians. The hosts and numerical precision also differed.</p>
+<h3>Speedup by binary</h3>
+<ul class="screen-bars">
+<li><span>rsa-verify</span><i aria-hidden="true" style="width:3.98%"></i><strong>2.43×</strong></li>
+<li><span>dh-exchange</span><i aria-hidden="true" style="width:4.62%"></i><strong>2.82×</strong></li>
+<li><span>dh-embedded</span><i aria-hidden="true" style="width:9.46%"></i><strong>5.78×</strong></li>
+<li><span>mbedx509</span><i aria-hidden="true" style="width:30.88%"></i><strong>18.86×</strong></li>
+<li><span>mbedtls</span><i aria-hidden="true" style="width:42.68%"></i><strong>26.07×</strong></li>
+<li><span>hogweed</span><i aria-hidden="true" style="width:55.71%"></i><strong>34.03×</strong></li>
+<li><span>nettle</span><i aria-hidden="true" style="width:53.20%"></i><strong>32.50×</strong></li>
+<li><span>libsodium</span><i aria-hidden="true" style="width:60.49%"></i><strong>36.95×</strong></li>
+<li><span>libgcrypt</span><i aria-hidden="true" style="width:40.60%"></i><strong>24.80×</strong></li>
+<li><span>mbedcrypto</span><i aria-hidden="true" style="width:71.49%"></i><strong>43.67×</strong></li>
+<li><span>libssl</span><i aria-hidden="true" style="width:77.25%"></i><strong>47.19×</strong></li>
+<li><span>libcrypto</span><i aria-hidden="true" style="width:100.00%"></i><strong>61.09×</strong></li>
+</ul>
+<details><summary>Show timings and function counts</summary>
+<div class="table-wrap" tabindex="0"><table><caption>Median times in hours, minutes and seconds</caption><thead><tr><th scope="col">Binary</th><th scope="col">Functions</th><th scope="col">Local CPU</th><th scope="col">Colab L4</th><th scope="col">Speedup</th></tr></thead>
+<tbody>
+<tr><th scope="row">rsa-verify</th><td>22</td><td>0:01:03</td><td>0:00:26</td><td>2.43×</td></tr>
+<tr><th scope="row">dh-exchange</th><td>26</td><td>0:01:13</td><td>0:00:26</td><td>2.82×</td></tr>
+<tr><th scope="row">dh-embedded</th><td>62</td><td>0:02:38</td><td>0:00:27</td><td>5.78×</td></tr>
+<tr><th scope="row">mbedx509</th><td>295</td><td>0:11:54</td><td>0:00:38</td><td>18.86×</td></tr>
+<tr><th scope="row">mbedtls</th><td>602</td><td>0:24:05</td><td>0:00:55</td><td>26.07×</td></tr>
+<tr><th scope="row">hogweed</th><td>642</td><td>0:25:34</td><td>0:00:45</td><td>34.03×</td></tr>
+<tr><th scope="row">nettle</th><td>755</td><td>0:30:07</td><td>0:00:56</td><td>32.50×</td></tr>
+<tr><th scope="row">libsodium</th><td>1013</td><td>0:40:21</td><td>0:01:06</td><td>36.95×</td></tr>
+<tr><th scope="row">libgcrypt</th><td>1337</td><td>0:53:35</td><td>0:02:10</td><td>24.80×</td></tr>
+<tr><th scope="row">mbedcrypto</th><td>1514</td><td>1:00:14</td><td>0:01:23</td><td>43.67×</td></tr>
+<tr><th scope="row">libssl</th><td>2159</td><td>1:25:43</td><td>0:01:49</td><td>47.19×</td></tr>
+<tr><th scope="row">libcrypto</th><td>10749</td><td>7:07:08</td><td>0:07:00</td><td>61.09×</td></tr>
+</tbody></table></div></details>
+<h3>Ranking consistency</h3>
+<p>With mixed precision on the GPU, the first candidate matched across all 500 shared similarity results, including repetitions. Three binaries showed differences in ordering, candidate membership or shortlisted functions. One additional FP32 run per affected binary reproduced the CPU lists and order in all three cases. The chart uses mixed-precision GPU timings.</p>
+</section>
+</section></main>
 <footer class="shell site-footer"><span>Vinícius de Paula</span><span>Advisor · Prof. Dr. Marcos Simplício Júnior</span></footer>
 </body>
 </html>

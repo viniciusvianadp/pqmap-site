@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Results | PQMap</title><link href="../style.css?v=2" rel="stylesheet"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Results | PQMap</title><link href="../style.css?v=3" rel="stylesheet"/></head>
 <body><header class="shell site-header"><a class="wordmark" href="index.html">PQ<span>Map</span></a><nav aria-label="Main navigation"><a href="index.html">Overview</a><a href="metodo.html">Architecture</a><a aria-current="page" href="resultados.html">Results</a><a href="projeto.html">About the project</a></nav><div class="languages" role="group" aria-label="Language"><a lang="pt-BR" hreflang="pt-BR" href="../resultados.html">Português (BR)</a><a lang="en" hreflang="en" href="resultados.html" aria-current="true">English</a></div></header>
 <main class="shell section results-page"><p class="label">Evaluation</p><h1>Results</h1><p class="lead">The tables show overall performance on a smaller, manually reviewed benchmark, identification by category, robustness to changes in function names and performance across architectures.</p>
 <figure class="panel wide-figure evaluation-figure"><img alt="Evaluation goals and dimensions." src="../images/eval-goals.png"/><figcaption>Key evaluation considerations.</figcaption></figure>
@@ -12,4 +12,52 @@
 <section class="table-section"><h2>Identification by category</h2><p>The manually reviewed dataset distinguishes migration-relevant classical cryptography, post-quantum cryptography and non-cryptographic code.</p><div class="table-wrap"><table><thead><tr><th>Category</th><th>Queries</th><th>Hit@1</th><th>Hit@10</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th></tr></thead><tbody><tr><th>Classical public key</th><td>238</td><td>0.920</td><td>0.954</td><td>0.920</td><td>0.934</td><td>0.929</td></tr><tr><th>PQC KEM</th><td>251</td><td>0.932</td><td>0.952</td><td>0.932</td><td>0.913</td><td>0.936</td></tr><tr><th>PQC signature</th><td>474</td><td>0.970</td><td>0.994</td><td>0.970</td><td>0.947</td><td>0.974</td></tr><tr><th>Non-cryptographic</th><td>37</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.908</td><td>1.000</td></tr><tr><th>Total</th><td>1,000</td><td>0.950</td><td>0.974</td><td>0.950</td><td>0.934</td><td>0.955</td></tr></tbody></table></div></section>
 <section class="table-section"><h2>Robustness to function name removal</h2><p>The test removed clues from function names. Training on nameless data recovered some of the lost performance. Increasing the context to 1,024 tokens did not improve results for classical cryptography.</p><div class="table-wrap"><table><thead><tr><th>Representation</th><th>Queries</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th><th>Classical Prec.@1</th><th>Classical MRR</th></tr></thead><tbody><tr><th>Pseudocode with names</th><td>5,000</td><td>0.983</td><td>0.979</td><td>0.985</td><td>0.924</td><td>0.931</td></tr><tr><th>Names removed, no adaptation</th><td>5,000</td><td>0.918</td><td>0.889</td><td>0.933</td><td>0.831</td><td>0.860</td></tr><tr><th>Trained without names</th><td>5,000</td><td>0.934</td><td>0.906</td><td>0.943</td><td>0.854</td><td>0.877</td></tr><tr><th>Balanced training without names</th><td>5,000</td><td>0.934</td><td>0.911</td><td>0.945</td><td>0.856</td><td>0.880</td></tr><tr><th>Names removed, 1,024 tokens</th><td>5,000</td><td>0.920</td><td>0.892</td><td>0.934</td><td>0.814</td><td>0.843</td></tr></tbody></table></div></section>
 <section class="table-section"><h2>Transfer to AArch64</h2><p>The model trained without function names on x86-64 was evaluated on AArch64 binaries excluded from training. Categories are unevenly distributed, with only eight KEM queries.</p><div class="table-wrap"><table><thead><tr><th>Category</th><th>Queries</th><th>Prec.@1</th><th>Prec.@10</th><th>MRR</th></tr></thead><tbody><tr><th>Classical public key</th><td>2,695</td><td>0.889</td><td>0.847</td><td>0.916</td></tr><tr><th>PQC KEM</th><td>8</td><td>1.000</td><td>0.375</td><td>1.000</td></tr><tr><th>PQC signature</th><td>1,544</td><td>0.750</td><td>0.667</td><td>0.807</td></tr><tr><th>Total</th><td>4,247</td><td>0.838</td><td>0.780</td><td>0.877</td></tr></tbody></table></div></section>
+
+<section class="table-section screening" id="screening">
+<h2>Screening an entire binary</h2>
+<p>Whole-binary screening helps locate cryptographic functions that may need review during post-quantum migration. PQMap analyzes all functions with usable pseudocode recovered by Ghidra.</p>
+<p>PQMap converts each function’s pseudocode into a vector and compares it with known cryptographic implementations. The screening results list up to ten functions, their addresses and possible matches.</p>
+<h3>How long does screening take?</h3>
+<p>On the local CPU, generating vectors and loading the model accounted for 99.2% of total runtime. We repeated the benchmark on Colab with an NVIDIA L4 to see how much GPU inference could reduce the time from launching PQMap to saving the shortlist.</p>
+<p>For the largest library, <code>libcrypto</code>, PQMap screened 10,749 functions in about 7 minutes on Colab, compared with 7 hours and 7 minutes on the local CPU.</p>
+<dl class="screen-stats">
+<div><dt>Overall speedup</dt><dd>42.4×</dd></div>
+<div><dt>Largest speedup (libcrypto)</dt><dd>61.1×</dd></div>
+<div><dt>Top candidate agreement on shared results</dt><dd>100%</dd></div>
+</dl>
+<p>Each of the 12 binaries ran five times per environment with the same model and 16 references. Each bar divides the local CPU median time by the Colab median. Overall speedup compares the sums of these medians. The hosts and numerical precision also differed.</p>
+<h3>Speedup by binary</h3>
+<ul class="screen-bars">
+<li><span>rsa-verify</span><i aria-hidden="true" style="width:3.98%"></i><strong>2.43×</strong></li>
+<li><span>dh-exchange</span><i aria-hidden="true" style="width:4.62%"></i><strong>2.82×</strong></li>
+<li><span>dh-embedded</span><i aria-hidden="true" style="width:9.46%"></i><strong>5.78×</strong></li>
+<li><span>mbedx509</span><i aria-hidden="true" style="width:30.88%"></i><strong>18.86×</strong></li>
+<li><span>mbedtls</span><i aria-hidden="true" style="width:42.68%"></i><strong>26.07×</strong></li>
+<li><span>hogweed</span><i aria-hidden="true" style="width:55.71%"></i><strong>34.03×</strong></li>
+<li><span>nettle</span><i aria-hidden="true" style="width:53.20%"></i><strong>32.50×</strong></li>
+<li><span>libsodium</span><i aria-hidden="true" style="width:60.49%"></i><strong>36.95×</strong></li>
+<li><span>libgcrypt</span><i aria-hidden="true" style="width:40.60%"></i><strong>24.80×</strong></li>
+<li><span>mbedcrypto</span><i aria-hidden="true" style="width:71.49%"></i><strong>43.67×</strong></li>
+<li><span>libssl</span><i aria-hidden="true" style="width:77.25%"></i><strong>47.19×</strong></li>
+<li><span>libcrypto</span><i aria-hidden="true" style="width:100.00%"></i><strong>61.09×</strong></li>
+</ul>
+<details><summary>Show timings and function counts</summary>
+<div class="table-wrap" tabindex="0"><table><caption>Median times in hours, minutes and seconds</caption><thead><tr><th scope="col">Binary</th><th scope="col">Functions</th><th scope="col">Local CPU</th><th scope="col">Colab L4</th><th scope="col">Speedup</th></tr></thead>
+<tbody>
+<tr><th scope="row">rsa-verify</th><td>22</td><td>0:01:03</td><td>0:00:26</td><td>2.43×</td></tr>
+<tr><th scope="row">dh-exchange</th><td>26</td><td>0:01:13</td><td>0:00:26</td><td>2.82×</td></tr>
+<tr><th scope="row">dh-embedded</th><td>62</td><td>0:02:38</td><td>0:00:27</td><td>5.78×</td></tr>
+<tr><th scope="row">mbedx509</th><td>295</td><td>0:11:54</td><td>0:00:38</td><td>18.86×</td></tr>
+<tr><th scope="row">mbedtls</th><td>602</td><td>0:24:05</td><td>0:00:55</td><td>26.07×</td></tr>
+<tr><th scope="row">hogweed</th><td>642</td><td>0:25:34</td><td>0:00:45</td><td>34.03×</td></tr>
+<tr><th scope="row">nettle</th><td>755</td><td>0:30:07</td><td>0:00:56</td><td>32.50×</td></tr>
+<tr><th scope="row">libsodium</th><td>1013</td><td>0:40:21</td><td>0:01:06</td><td>36.95×</td></tr>
+<tr><th scope="row">libgcrypt</th><td>1337</td><td>0:53:35</td><td>0:02:10</td><td>24.80×</td></tr>
+<tr><th scope="row">mbedcrypto</th><td>1514</td><td>1:00:14</td><td>0:01:23</td><td>43.67×</td></tr>
+<tr><th scope="row">libssl</th><td>2159</td><td>1:25:43</td><td>0:01:49</td><td>47.19×</td></tr>
+<tr><th scope="row">libcrypto</th><td>10749</td><td>7:07:08</td><td>0:07:00</td><td>61.09×</td></tr>
+</tbody></table></div></details>
+<h3>Ranking consistency</h3>
+<p>With mixed precision on the GPU, the first candidate matched across all 500 shared similarity results, including repetitions. Three binaries showed differences in ordering, candidate membership or shortlisted functions. One additional FP32 run per affected binary reproduced the CPU lists and order in all three cases. The chart uses mixed-precision GPU timings.</p>
+</section>
 </main><footer class="shell site-footer"><a href="metodo.html">Method</a><a href="projeto.html">Project</a></footer></body></html>
