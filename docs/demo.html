@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo | PQMap</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="demo.css">
+<script defer src="demo.js"></script></head>
+<body>
+<header class="shell site-header">
+  <a class="wordmark" href="index.html#inicio">PQ<span>Map</span></a>
+  <nav aria-label="Navegação principal">
+    <a href="index.html#inicio">Visão geral</a><a href="index.html#arquitetura">Arquitetura</a><a href="index.html#resultados">Resultados</a><a aria-current="page" href="demo.html">Demo</a></nav>
+<div class="languages" role="group" aria-label="Idioma"><a lang="pt-BR" hreflang="pt-BR" href="demo.html" aria-current="true">Português (BR)</a><a lang="en" hreflang="en" href="en/demo.html">English</a></div></header>
+<main class="shell demo"><p class="label">Demonstração interativa</p>
+<h1>Encontre a mesma função em outra versão</h1>
+<p class="lead">Escolha uma função do Nettle 3.7.3. Usamos o Ghidra para extrair o pseudocódigo e o PQMap v5 para gerar os vetores com antecedência. A cada escolha, o navegador calcula a similaridade de cosseno entre o vetor da função e os vetores dos 263 candidatos do Nettle 3.8.1 e ordena os resultados.</p>
+<p>A demonstração abrange diversas funções criptográficas do Nettle, inclusive as que estão fora da categoria que o PQMap classifica como vulnerável a ataques quânticos. A presença de uma função na lista não indica vulnerabilidade.</p>
+<div class="search-box"><div class="query-box">
+<label for="query" class="label">Consulta · Nettle 3.7.3</label>
+<select id="query" disabled></select>
+<label class="sync query-filter"><input type="checkbox" id="hide-short" checked disabled> Ocultar funções curtas (até duas instruções)</label>
+<p id="query-count" aria-live="polite"></p>
+<p>Aqui você explora os vetores salvos. Para executar o modelo, use o <a href="#colab-demo">notebook do Colab</a>.</p>
+<details id="answer"><summary>Revelar a posição da correspondência</summary><p id="truth"></p></details></div>
+<div><h3>Candidatos · Nettle 3.8.1</h3><p id="status" role="status">Carregando funções…</p><div id="hits"></div></div></div>
+<label class="sync"><input id="link-scroll" type="checkbox" checked> Sincronizar a rolagem dos dois códigos</label>
+<div class="codes"><div><small>Nettle 3.7.3 · <span id="sourceAddress"></span></small><h3 id="sourceTitle"></h3><pre tabindex="0" aria-labelledby="sourceTitle" id="source"></pre></div><div><small>Nettle 3.8.1 · <span id="candidateAddress"></span></small><h3 id="candidateTitle"></h3><pre tabindex="0" aria-labelledby="candidateTitle" id="candidate"></pre></div></div>
+<section><h2>Como interpretar os resultados</h2>
+<p>Quanto mais próximo de 1, mais alinhados estão os vetores. Mesmo com uma pontuação alta, o candidato pode ser outra função. Compare os dois trechos e confira a posição do mesmo símbolo na lista.</p>
+<p>Algumas funções em AMD64 apenas chamam outra função e retornam. Várias podem ter o mesmo pseudocódigo normalizado. Em caso de empate, o símbolo esperado pode aparecer abaixo do primeiro resultado. Os símbolos permitem conferir o resultado. Os nomes das funções foram normalizados, mas outros identificadores ainda podem dar pistas.</p></section>
+<section id="colab-demo"><p class="label">Google Colab</p><h2>Execute o modelo no Colab</h2>
+<p>O notebook gera os vetores a partir do pseudocódigo com o checkpoint público v5. Se disponível, escolha uma T4 e selecione Ambiente de execução → Executar tudo. Reserve cerca de 2 GB para os arquivos públicos. É possível executar sem conectar o Google Drive.</p>
+<p>Na CPU, o exemplo padrão inclui a correspondência conhecida e sete alternativas. Use FULL_GALLERY = True para buscar entre os 263 candidatos. A última célula é opcional e ajusta um classificador com 16 pares rotulados. A perda de treino ilustra o aprendizado apenas nesses exemplos.</p>
+<a class="button" download href="PQMap-Demo.ipynb">Baixar notebook</a>
+<a id="colab" href="https://colab.research.google.com/">Abrir Colab</a>
+<p id="upload">No Colab, selecione Arquivo → Fazer upload de notebook e escolha o arquivo baixado.</p>
+</section></main><footer class="shell site-footer"><a href="index.html">PQMap</a><a href="index.html#resultados">Resultados</a></footer></body></html>
